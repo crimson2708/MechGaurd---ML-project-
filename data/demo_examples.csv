@@ -1,0 +1,19 @@
+﻿Example,Type,Air temperature [K],Process temperature [K],Rotational speed [rpm],Torque [Nm],Tool wear [min],Failure score,Expected decision
+Heat dissipation,L,303.3,311.3,1350,48.1,32,0.941,Failure alert
+High mechanical power,M,298.7,310.1,1402,69.7,64,0.9762,Failure alert
+Low mechanical power,M,303.4,312.6,2706,9.8,65,0.9659,Failure alert
+Overstrain,L,298,308.3,1405,56.2,218,0.9542,Failure alert
+Lower-scoring alert,M,302.3,310.9,1360,44,67,0.488,Failure alert
+,,,,,,,,
+,,,,,,,,
+,,,,,,,,
+,,,,,,,,
+,,,,,,,,
+,,,,,,,,
+,,,,,,,,
+,,,,,,,,
+Low failure score,M,300.7,310.8,1452,47.9,77,0.0094,No failure alert
+Opposing contributions,M,299.8,309.1,1355,56.7,7,0,No failure alert
+High wear below cutoff,H,297.1,308,1559,38.8,229,0.2918,No failure alert
+High load and wear below cutoff,M,300.8,312,1422,50.7,219,0.4104,No failure alert
+Just below the threshold,L,299.7,309.2,1326,64.8,71,0.4168,No failure alert

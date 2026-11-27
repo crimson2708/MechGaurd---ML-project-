@@ -1,0 +1,100 @@
+﻿{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Machine Breakdown Prediction</title>
+  <link rel="stylesheet" href="{% static 'dashboard.css' %}">
+</head>
+<body>
+<header class="top">
+  <div class="shell top-inner">
+    <span class="brand"><span class="brand-mark" aria-hidden="true"></span> Maintenance Monitor</span>
+    <span class="model-name">AI4I 2020 <span aria-hidden="true">/</span> Random forest</span>
+  </div>
+</header>
+<main class="shell">
+  <div class="intro">
+    <h1>Machine breakdown prediction</h1>
+    <p>Enter operating readings to classify a failure alert and see what moved the model score.</p>
+  </div>
+  {% if setup_required %}
+    <section class="panel"><h2>Train the dashboard model</h2><p>Run <code>python train_dashboard_model.py</code> from the project folder, then refresh this page.</p></section>
+  {% else %}
+  <div class="layout">
+    <section class="panel inputs" aria-labelledby="inputs-title">
+      <h2 id="inputs-title">Operating readings</h2>
+      <nav class="presets" aria-label="Held-out examples">
+        <a href="{% url 'dashboard' %}?example=failure"{% if preset == 'failure' %} aria-current="true"{% endif %}>Failure example</a>
+        <a href="{% url 'dashboard' %}?example=healthy"{% if preset == 'healthy' %} aria-current="true"{% endif %}>No-alert example</a>
+      </nav>
+      <form method="post" action="{% url 'dashboard' %}">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            <div class="control{% if field.field.unit %} has-unit{% endif %}">
+              {{ field }}
+              {% if field.field.unit %}<span class="unit" aria-hidden="true">{{ field.field.unit }}</span>{% endif %}
+            </div>
+            {{ field.errors }}
+          </div>
+        {% endfor %}
+        <button type="submit">Classify reading</button>
+      </form>
+    </section>
+    <div class="results">
+      {% if result %}
+      <section class="panel decision {% if result.alert %}alarm{% else %}clear{% endif %}" aria-labelledby="decision-title">
+        <div class="decision-head">
+          <div>
+            <h2 id="decision-title">{% if result.alert %}Failure alert{% else %}No failure alert{% endif %}</h2>
+            <p>{% if result.alert %}The score meets or exceeds the alert threshold.{% else %}The score is below the alert threshold.{% endif %}</p>
+          </div>
+          <span class="score"><strong>{{ result.score|floatformat:"4u" }}</strong><span>Failure score</span></span>
+        </div>
+        <div class="meter" aria-hidden="true">
+          <span class="fill" style="width: {{ result.score_percent }}%"></span>
+          <span class="marker" style="left: {{ result.threshold_percent }}%"></span>
+        </div>
+        <div class="scale"><span>0</span><span>Alert threshold {{ result.threshold|floatformat:"4u" }}</span><span>1</span></div>
+      </section>
+      <section class="panel explanation" aria-labelledby="shap-title">
+        <h2 id="shap-title">Why this decision?</h2>
+        <p>TreeSHAP shows how each feature moved the score from its reference value to this prediction.</p>
+        {% if result.top %}
+          <p class="driver"><strong>{{ result.top.feature }}</strong> had the largest effect. It {% if result.top.direction == 'raise' %}raised{% else %}lowered{% endif %} the score by <strong>{{ result.top.effect|floatformat:"4u"|cut:"-" }}</strong>.</p>
+        {% endif %}
+        <div class="chart" role="group" aria-label="SHAP waterfall with signed contributions">
+          <div class="chart-row endpoint">
+            <span>Reference score</span><span class="track" aria-hidden="true"><i class="point" style="left: {{ result.reference_position }}%"></i></span><strong>{{ result.reference|floatformat:"4u" }}</strong>
+          </div>
+          {% for row in result.rows %}
+            <div class="chart-row {{ row.direction }}">
+              <span>{{ row.feature }}</span>
+              <span class="track" aria-hidden="true"><i class="guide" style="left: {{ result.threshold_position }}%"></i><i class="bar" style="left: {{ row.left }}%; width: {{ row.width }}%"></i></span>
+              <strong>{{ row.value }}</strong>
+            </div>
+          {% endfor %}
+          <div class="chart-row endpoint">
+            <span>Final score</span><span class="track" aria-hidden="true"><i class="point" style="left: {{ result.score_position }}%"></i></span><strong>{{ result.score|floatformat:"4u" }}</strong>
+          </div>
+        </div>
+        <div class="legend"><span class="raise">Raises score</span><span class="lower">Lowers score</span><span class="threshold-key">Alert threshold</span></div>
+      </section>
+      {% else %}
+        <section class="panel"><h2>Check the readings</h2><p>Correct the highlighted fields and classify again.</p></section>
+      {% endif %}
+    </div>
+  </div>
+  <section class="panel evidence" aria-labelledby="evidence-title">
+    <div><h2 id="evidence-title">Held-out test results</h2><p>{{ metrics.test_rows }} synthetic AI4I observations</p></div>
+    <div><strong>{{ metrics.caught }} / {{ metrics.failures }}</strong><span>Failures caught</span></div>
+    <div><strong>{{ metrics.false_alarms }}</strong><span>False alarms</span></div>
+  </section>
+  <footer>The model classifies the readings you enter. AI4I does not provide a verified warning lead time.</footer>
+  {% endif %}
+</main>
+</body>
+</html>

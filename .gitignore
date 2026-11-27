@@ -1,0 +1,12 @@
+__pycache__/
+.venv/
+dashboard/model.joblib
+
+# Local Python and editor artifacts
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.env
+.env.*
+Thumbs.db
+.DS_Store
