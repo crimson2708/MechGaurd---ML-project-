@@ -1,6 +1,6 @@
 __pycache__/
 .venv/
-dashboard/model.joblib
+/Source Code/django/dashboard/model.joblib
 
 # Local Python and editor artifacts
 *.py[cod]

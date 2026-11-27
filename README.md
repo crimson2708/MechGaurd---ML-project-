@@ -6,11 +6,11 @@ MechGuard is a predictive maintenance demo that classifies a machine's current o
 
 **Failure alert** on a held-out example. The score crosses the alert threshold, and the waterfall shows the contributions from the reference score to the final score.
 
-![Failure alert dashboard with operating readings, threshold, and TreeSHAP waterfall](Docs/screenshots/failure-alert.png)
+![Failure alert dashboard with operating readings, threshold, and TreeSHAP waterfall](Document%20and%20report/screenshots/failure-alert.png)
 
 **No failure alert** on a second held-out example. The score stays below the same threshold.
 
-![No failure alert dashboard with operating readings, threshold, and TreeSHAP waterfall](Docs/screenshots/no-alert.png)
+![No failure alert dashboard with operating readings, threshold, and TreeSHAP waterfall](Document%20and%20report/screenshots/no-alert.png)
 
 ## Quick start
 
@@ -20,23 +20,23 @@ From the repository root, use Python 3.11 to create a virtual environment, insta
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe train_dashboard_model.py
-.\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
+.\.venv\Scripts\python.exe -m pip install -r "Source Code/django/requirements.txt"
+.\.venv\Scripts\python.exe "Source Code/django/train_dashboard_model.py"
+.\.venv\Scripts\python.exe "Source Code/django/manage.py" runserver 127.0.0.1:8000
 ```
 
 **macOS and Linux**
 
 ```bash
 python3.11 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python train_dashboard_model.py
-.venv/bin/python manage.py runserver 127.0.0.1:8000
+.venv/bin/python -m pip install -r "Source Code/django/requirements.txt"
+.venv/bin/python "Source Code/django/train_dashboard_model.py"
+.venv/bin/python "Source Code/django/manage.py" runserver 127.0.0.1:8000
 ```
 
 Open [the local dashboard](http://127.0.0.1:8000/). Try **Failure example** and **No-alert example**, or enter your own readings and select **Classify reading**. The [demo examples](data/demo_examples.csv) include ten sample readings with expected scores and decisions. Try **Just below the threshold** and **Lower-scoring alert** to see decisions on either side of the cutoff.
 
-Training generates `dashboard/model.joblib`, which is excluded from Git. Retrain after changing the dataset or training code and restart Django to load the new bundle. The development server is configured for local use.
+Training generates `Source Code/django/dashboard/model.joblib`, which is excluded from Git. Retrain after changing the dataset or training code and restart Django to load the new bundle. The development server is configured for local use.
 
 ## Architecture
 
@@ -85,16 +85,16 @@ The benchmark uses synthetic data. Scores describe the model's classification of
 
 | Path | Purpose |
 | --- | --- |
-| [machine_breakdown_prediction.ipynb](machine_breakdown_prediction.ipynb) | Data exploration, baseline comparisons, evaluation, SHAP plots, and an interactive notebook demo |
-| [train_dashboard_model.py](train_dashboard_model.py) | Reproduces the dashboard model, alert threshold, and test results |
-| [dashboard/](dashboard/) | Django form, route, inference code, template, and stylesheet |
+| [machine_breakdown_prediction.ipynb](Source%20Code/notebooks/machine_breakdown_prediction.ipynb) | Data exploration, baseline comparisons, evaluation, SHAP plots, and an interactive notebook demo |
+| [train_dashboard_model.py](Source%20Code/django/train_dashboard_model.py) | Reproduces the dashboard model, alert threshold, and test results |
+| [Source Code/django/](Source%20Code/django/) | Django entry point, dependencies, form, route, inference code, template, and stylesheet |
 | [ai4i2020.csv](data/ai4i2020.csv) | Dataset used by the notebook and training script |
 | [demo_examples.csv](data/demo_examples.csv) | Sample readings for the dashboard |
-| [Docs/reports/](Docs/reports/) | Project lab report |
-| [Docs/presentations/](Docs/presentations/) | Project presentation in PowerPoint and PDF |
-| [Docs/screenshots/](Docs/screenshots/) | Dashboard screenshots used in this README |
+| [Document and report/reports/](Document%20and%20report/reports/) | Project lab report |
+| [Document and report/presentations/](Document%20and%20report/presentations/) | Project presentation in PowerPoint and PDF |
+| [Document and report/screenshots/](Document%20and%20report/screenshots/) | Dashboard screenshots used in this README |
 
-To reproduce the notebook, start Jupyter Notebook or JupyterLab from the repository root and open the notebook there. Use its dependency installation cell if needed, then run all cells.
+To reproduce the notebook, start Jupyter Notebook or JupyterLab from the repository root and open the notebook under `Source Code/notebooks/`. Use its dependency installation cell if needed, then run all cells.
 
 ## Dataset attribution
 

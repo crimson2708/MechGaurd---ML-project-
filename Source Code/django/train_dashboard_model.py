@@ -72,5 +72,5 @@ def train(csv_path):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--csv", type=Path, default=Path(__file__).resolve().parent / "data" / "ai4i2020.csv")
+    parser.add_argument("--csv", type=Path, default=Path(__file__).resolve().parents[2] / "data" / "ai4i2020.csv")
     train(parser.parse_args().csv)
